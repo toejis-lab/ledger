@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>법인장부</title>
+<meta name="theme-color" content="#1f4e79">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#14263d;--mut:#5a6b80;--line:#d9e2ec;--pri:#1f4e79;--soft:#eaf3fb;--warn:#b34c00;--warnbg:#fff3e6;--ok:#1d7a46}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Malgun Gothic","맑은 고딕","Noto Sans KR",system-ui,sans-serif}
+h1,h2,h3{margin:0;line-height:1.2}
+.hidden{display:none!important}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+header{background:var(--pri);color:#fff;padding:16px 0 0}
+header h1{font-size:24px}
+header .top{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+header small{opacity:.85;font-size:13px}
+.tabs{display:flex;gap:4px;margin-top:14px;flex-wrap:wrap}
+.tabs button{background:transparent;color:#fff;border:0;border-radius:10px 10px 0 0;padding:10px 18px;font-size:15px;min-height:44px;opacity:.8}
+.tabs button.on{background:var(--bg);color:var(--ink);opacity:1;font-weight:700}
+#updateBar{background:#ffe9a8;color:#4a3800;padding:10px 16px;text-align:center}
+main{padding:20px 0 50px}
+section,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+section h2{font-size:19px;margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:20px;align-items:start}
+form.g{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.full{grid-column:1/-1}
+input,select,textarea{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:60px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #ff9a3d;outline-offset:1px}
+button{font:500 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+button.sm{min-height:34px;padding:0 10px;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.acc{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.hint{font-size:14px;color:var(--warn);background:var(--warnbg);border-radius:10px;padding:8px 12px;margin:0}
+.hint:empty{display:none}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.fig{background:var(--soft);border-radius:12px;padding:10px 14px}
+.fig b{display:block;font-size:20px;line-height:1.2;white-space:nowrap}
+.fig span{font-size:13px;color:var(--mut)}
+.fig.warn{background:var(--warnbg)}.fig.warn b{color:var(--warn)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters select{flex:0 1 140px}.filters input{flex:1 1 170px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mut);font-size:13px;border-bottom:2px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:9px 6px;vertical-align:top}
+.num{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.flag{display:block;font-size:13px;color:var(--warn);margin-top:3px;white-space:normal;text-align:left}
+.sub{display:block;font-size:13px;color:var(--mut)}
+.act{display:flex;gap:6px;justify-content:flex-end}
+.act button{white-space:nowrap}
+.empty{color:var(--mut);padding:24px 0;text-align:center}
+.note{font-size:14px;color:var(--mut)}
+.rules li{margin-bottom:8px}
+.scroll{overflow-x:auto}
+.stack>*+*{margin-top:20px}
+#thumb{max-width:120px;max-height:120px;border-radius:8px;border:1px solid var(--line);display:block}
+.dlg{position:fixed;inset:0;background:rgba(5,15,30,.55);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg>div{background:#fff;border-radius:14px;padding:20px;max-width:560px;width:100%;display:grid;gap:12px;max-height:92vh;overflow:auto}
+.dlg img{max-width:100%}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;display:flex;gap:12px;align-items:center;z-index:10}
+.toast button{min-height:32px;background:transparent;color:#fff;border-color:#fff}
+#login{max-width:380px;margin:60px auto;display:grid;gap:12px}
+details.cl{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:6px}
+details.cl summary{cursor:pointer;font-weight:500}
+.b.ok{font-size:12px;background:#e5f6ec;color:var(--ok);border-radius:99px;padding:2px 8px;margin-left:6px}
+#printArea{display:none}
+@media(max-width:1100px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){form.g{grid-template-columns:1fr}table.list thead{display:none}table.list tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}table.list td{display:block;border:0;padding:2px 0;text-align:left}.act{justify-content:flex-start}}
+@media print{
+  body{background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block;font-size:11pt;color:#000}
+  #printArea h1{font-size:18pt;text-align:center;margin-bottom:6pt}
+  #printArea h2{font-size:13pt;margin:14pt 0 6pt}
+  #printArea table{font-size:9.5pt}
+  #printArea th,#printArea td{border:1px solid #666;padding:4pt 5pt;color:#000}
+  #printArea .pp{page-break-inside:avoid;margin-top:12pt}
+  #printArea .pp img{max-width:100%;max-height:230mm}
+  #printArea .meta{display:flex;justify-content:space-between;font-size:10pt}
+}
+</style>
+</head>
+<body>
+
+<div id="login" class="card hidden">
+  <h2>법인장부 로그인</h2>
+  <label>이메일 <input id="lgEmail" type="email" autocomplete="username"></label>
+  <label>비밀번호 <input id="lgPw" type="password" autocomplete="current-password"></label>
+  <button class="pri" id="lgBtn">로그인</button>
+  <p class="hint" id="lgMsg"></p>
+</div>
+
+<div id="app" class="hidden">
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div><h1>법인장부</h1><small id="coName"></small></div>
+      <div class="row"><small id="modeTag"></small><button class="sm hidden" id="logoutBtn">로그아웃</button></div>
+    </div>
+    <nav class="tabs">
+      <button data-tab="ledger" class="on">장부 기록</button>
+      <button data-tab="export">분기 내보내기</button>
+      <button data-tab="info">기준 · 설정</button>
+    </nav>
+  </div>
+</header>
+<div id="updateBar" class="hidden">새 버전이 나왔습니다. <button class="sm" onclick="location.reload()">지금 새로 고침</button></div>
+
+<div class="wrap"><main>
+
+<!-- 장부 기록 -->
+<div id="tab-ledger" class="two">
+  <section>
+    <h2 id="ftitle">새로 기록하기</h2>
+    <form id="f" class="g" autocomplete="off">
+      <label>날짜 <input type="date" id="date" required></label>
+      <label>지출 구분 <select id="type"></select></label>
+      <label id="relWrap">관계
+        <select id="rel"><option>거래처</option><option>임직원</option><option>기타</option></select>
+      </label>
+      <label id="nameWrap"><span id="nameLbl">대상자 성명</span> <input id="name" required></label>
+      <label class="full"><span id="descLbl">소속 · 내용</span> <input id="desc"></label>
+      <label>금액(원) <input id="amt" inputmode="numeric" required placeholder="100,000"></label>
+      <label>지급방법
+        <select id="pay"><option>현금</option><option>계좌이체</option><option>법인카드</option></select>
+      </label>
+      <label>증빙 <select id="proof"></select></label>
+      <label>지출한 사람 <input id="who"></label>
+      <input type="hidden" id="acct"><div class="acc full" id="acctView"></div>
+      <label class="full">증빙 사진 (청첩장·부고 캡처, 영수증 등)
+        <input type="file" id="photo" accept="image/*">
+      </label>
+      <div class="full row hidden" id="thumbRow"><img id="thumb" alt="증빙 사진"><button type="button" class="sm" id="photoDel">사진 빼기</button></div>
+      <label class="full">메모 <textarea id="memo" placeholder="계좌번호 같은 민감한 정보는 적지 마세요"></textarea></label>
+      <p class="hint full" id="hint"></p>
+      <div class="row full">
+        <button class="pri" type="submit" id="save">저장</button>
+        <button type="button" id="cancel" class="hidden">수정 취소</button>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <h2>장부</h2>
+    <div class="figs" id="figs"></div>
+    <div class="filters">
+      <select id="year"></select>
+      <select id="period"></select>
+      <select id="fAcct"><option value="">전체 계정과목</option></select>
+      <select id="fFlag"><option value="">전체 건</option><option value="1">확인 필요만</option></select>
+      <input id="q" type="search" placeholder="이름, 내용, 메모 검색">
+    </div>
+    <div class="scroll">
+      <table class="list" id="tbl">
+        <thead><tr><th>날짜</th><th>지급처 · 대상자</th><th>구분</th><th>계정과목</th><th class="num">금액</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="empty hidden" id="empty">조건에 맞는 기록이 없습니다.</div>
+  </section>
+</div>
+
+<!-- 분기 내보내기 -->
+<div id="tab-export" class="stack hidden">
+  <section>
+    <h2>회계사무소에 보낼 자료 만들기</h2>
+    <div class="row" style="margin-bottom:12px">
+      <select id="exYear" style="width:auto"></select>
+      <select id="exQ" style="width:auto"><option value="Q1">1분기 (1~3월)</option><option value="Q2">2분기 (4~6월)</option><option value="Q3">3분기 (7~9월)</option><option value="Q4">4분기 (10~12월)</option><option value="">1년 전체</option></select>
+    </div>
+    <div id="exSummary"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="pri" id="csvDown">엑셀 파일 받기</button>
+      <button id="tsvCopy">엑셀용 복사</button>
+      <button id="printBtn">인쇄 · PDF로 저장</button>
+      <label class="row" style="display:flex;color:var(--ink)"><input type="checkbox" id="printPhotos" style="width:auto;min-height:0" checked> 인쇄할 때 증빙 사진도 붙이기</label>
+    </div>
+    <p class="note">엑셀 파일은 이 컴퓨터의 「다운로드」 폴더에 저장됩니다. 메일이나 카카오톡으로 회계사무소에 보내시면 됩니다. PDF는 인쇄 창에서 프린터를 「PDF로 저장」으로 바꾸면 만들어집니다.</p>
+  </section>
+</div>
+
+<!-- 기준 · 설정 -->
+<div id="tab-info" class="stack hidden">
+  <section>
+    <h2>이 장부가 따르는 기준</h2>
+    <ul class="rules">
+      <li><b>거래처 경조사비 → 기업업무추진비(옛 접대비).</b> 한 건에 20만원까지는 청첩장·부고(모바일 캡처 포함)로 증빙할 수 있습니다. 20만원을 넘는데 법인카드 전표 같은 적격증빙이 없으면 초과분이 아니라 <b>그 건 전액</b>이 비용으로 인정되지 않을 수 있습니다. 같은 경조사에 축의금과 화환을 함께 보냈다면 합쳐서 봅니다.</li>
+      <li><b>임직원 경조사비 → 복리후생비.</b> 사회통념상 타당한 범위에서 인정됩니다(법인세법 시행령 제45조). 사내 경조금 지급 기준이나 신청서를 남겨 두면 설명하기 쉽습니다.</li>
+      <li><b>화환 · 조화.</b> 법인카드로 결제하면 카드 전표가 적격증빙이 됩니다. 다만 같은 경조사에 보낸 축의금과 합쳐서 20만원 기준을 보므로, 카드로 결제한 화환도 여기에 적어 두면 합계를 확인할 수 있습니다.</li>
+      <li><b>적격증빙 :</b> 신용카드 전표, 현금영수증(지출증빙용), 세금계산서, 계산서. 청첩장 · 부고는 20만원 이하 경조사비에만 증빙으로 인정됩니다.</li>
+      <li><b>보관 :</b> 증빙은 5년간 보관합니다. 청첩장·부고 캡처는 이 앱의 「증빙 사진」에 붙여 두세요. 받는 사람이 거래처라는 사실은 청첩장만으로는 드러나지 않으니 「소속·내용」에 적어 둡니다.</li>
+      <li><b>참고 :</b> 경조사비 기준을 20만원에서 30만원으로 올리는 세법 개정안이 나와 있습니다(2027년 지출분부터 예정). 확정 여부는 회계사무소에 확인해 주세요. 이 앱은 현재 기준인 20만원으로 알려 드립니다.</li>
+    </ul>
+    <p class="note">이 앱은 기록과 분류를 돕는 도구입니다. 계정과목과 비용 인정 여부의 최종 판단은 회계사무소와 확인해 주세요.</p>
+  </section>
+  <section>
+    <h2>설정</h2>
+    <div class="row">
+      <label style="flex:1 1 240px">회사 이름 (인쇄물에 표시) <input id="setCo"></label>
+      <label style="flex:1 1 160px">기본 지출한 사람 <input id="setWho"></label>
+      <button class="pri" id="setSave" style="align-self:flex-end">설정 저장</button>
+    </div>
+  </section>
+  <section>
+    <h2>백업</h2>
+    <p class="note">장부 전체(증빙 사진 포함)를 파일 하나로 받아 둘 수 있습니다. 분기마다 한 번씩 받아 두시길 권합니다.</p>
+    <div class="row">
+      <button id="bkDown">백업 파일 받기</button>
+      <button id="bkUp">백업 파일로 복원</button>
+      <input type="file" id="bkFile" accept=".json,application/json" class="hidden">
+    </div>
+  </section>
+  <section>
+    <h2>앱 정보</h2>
+    <p class="note" id="verInfo"></p>
+    <div id="changelog"></div>
+  </section>
+</div>
+
+</main></div>
+</div>
+
+<div class="dlg hidden" id="dlg"><div>
+  <h3 id="dTitle">확인</h3>
+  <div id="dBody"></div>
+  <div class="row" style="justify-content:flex-end"><button type="button" id="dNo">취소</button><button type="button" class="pri" id="dYes">확인</button></div>
+</div></div>
+<div class="toast hidden" id="toast"><span id="tMsg"></span><button type="button" id="tUndo" class="hidden">되돌리기</button></div>
+<div id="printArea"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const APP_VERSION = '1.0.1';
+const CHANGELOG = [
+  { v:'1.0.1', d:'2026-12-12', items:[
+    '지출 구분을 축의금 · 부의금 · 화환으로 줄임 (카드로 결제하는 다른 지출은 나중에 추가)',
+    '계정과목은 관계에 따라 자동으로 정해 보여 주기만 함',
+    '같은 분께 보낸 축의금과 화환은 카드 결제분도 합쳐서 20만원 기준 확인'
+  ]},
+  { v:'1.0.0', d:'2026-12-12', items:[
+    '첫 버전 : 경조사비와 각종 현금 지출 기록',
+    '지출 구분에 따라 계정과목 자동 선택, 증빙 기준(20만원·3만원) 자동 확인',
+    '증빙 사진 붙이기, 분기별 엑셀 파일·인쇄(PDF) 내보내기, 백업·복원'
+  ]}
+];
+
+/* ── 기준 ── */
+const GJ_LIMIT = 200000;
+// [지출 구분, 묶음, 기본 계정과목(경조는 관계에 따라), 이름칸 제목, 내용칸 제목]
+const TYPES = [
+  ['축의금','경조',null,'대상자 성명','소속 · 내용 (예 : OO펜션 대표 본인 결혼)'],
+  ['부의금','경조',null,'대상자 성명','소속 · 내용 (예 : OO카페 대표 부친상)'],
+  ['화환 · 조화','경조',null,'대상자 성명','소속 · 내용 (예 : OO펜션 개업 축하 화환)']
+];
+const ACCOUNTS = ['기업업무추진비','복리후생비'];
+const PROOFS = ['청첩장','부고장','모바일 청첩장 · 부고 캡처','사내 신청서 · 지출결의서','이체 확인증','카드 전표','현금영수증 · 세금계산서','없음'];
+const QUAL = ['카드 전표','현금영수증 · 세금계산서'];
+
+/* ── 도구 ── */
+const $ = id => document.getElementById(id);
+const won = n => (Number(n)||0).toLocaleString('ko-KR');
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const cmpVer = (a,b) => { const x=String(a).split('.').map(Number), y=String(b).split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)-(y[i]||0); } return 0; };
+const typeOf = t => TYPES.find(x=>x[0]===t) || TYPES[TYPES.length-1];
+const FIELDS = ['date','type','rel','name','desc','amt','pay','proof','who','acct','memo','hasPhoto'];
+const clean = r => { const o={}; FIELDS.forEach(k => o[k] = k==='amt' ? (Number(r[k])||0) : k==='hasPhoto' ? !!r[k] : String(r[k]??'')); return o; };
+
+/* ── 저장소 : config.js가 비어 있으면 테스트 모드(이 브라우저에만 저장) ── */
+const CFG = window.LEDGER_FIREBASE || {};
+const ADMIN = (window.LEDGER_ADMIN_EMAIL || '').toLowerCase();
+const LIVE = !!CFG.apiKey;
+const LS = 'ledger-entries', LSP = 'ledger-photo-', LSS = 'ledger-settings';
+let fs = null, rows = [], settings = { company:'', who:'' };
+
+const store = {
+  async put(r){
+    const i = rows.findIndex(x=>x.id===r.id); if(i>-1) rows[i]=r; else rows.push(r);
+    if(LIVE) await fs.doc('entries/'+r.id).set(clean(r)); else localStorage.setItem(LS, JSON.stringify(rows));
+  },
+  async remove(id){
+    rows = rows.filter(x=>x.id!==id);
+    if(LIVE) await fs.doc('entries/'+id).delete(); else localStorage.setItem(LS, JSON.stringify(rows));
+  },
+  async putPhoto(id,data){ if(LIVE) await fs.doc('photos/'+id).set({data}); else localStorage.setItem(LSP+id, data); },
+  async getPhoto(id){ if(LIVE){ const s=await fs.doc('photos/'+id).get(); return s.exists ? s.data().data : null; } return localStorage.getItem(LSP+id); },
+  async delPhoto(id){ if(LIVE) await fs.doc('photos/'+id).delete(); else localStorage.removeItem(LSP+id); },
+  async saveSettings(){ if(LIVE) await fs.doc('settings/office').set(settings); else localStorage.setItem(LSS, JSON.stringify(settings)); }
+};
+
+/* ── 계정과목 · 확인 사항 ── */
+function autoAcct(type, rel){ const t=typeOf(type); return t[1]==='경조' ? (rel==='임직원' ? '복리후생비' : '기업업무추진비') : t[2]; }
+const isQual = r => QUAL.includes(r.proof) || r.pay==='법인카드';
+function flags(r, all){
+  const f=[], q=isQual(r);
+  if(r.acct==='기업업무추진비' && !q){
+    if(r.amt>GJ_LIMIT) f.push('20만원 초과 경조사비 : 법인카드 등 적격증빙이 없으면 전액 비용 인정이 어려울 수 있습니다');
+    else if(all){
+      const t=new Date(r.date).getTime();
+      const sum=all.filter(x=>x.name===r.name && x.acct==='기업업무추진비' && Math.abs(new Date(x.date).getTime()-t)<=7*864e5).reduce((s,x)=>s+x.amt,0);
+      if(sum>GJ_LIMIT) f.push('같은 분께 7일 안에 보낸 경조사비(화환 포함) 합계가 20만원을 넘습니다. 같은 경조사인지 확인해 주세요');
+    }
+  }
+  if(r.proof==='없음') f.push('증빙 없음 : 청첩장 · 부고 등을 챙겨 주세요');
+  return f;
+}
+
+/* ── 알림창 ── */
+let tTimer, lastDeleted=null;
+function toast(msg, undo){ $('tMsg').textContent=msg; $('tUndo').classList.toggle('hidden',!undo); $('toast').classList.remove('hidden'); clearTimeout(tTimer); tTimer=setTimeout(()=>$('toast').classList.add('hidden'), undo?7000:3500); }
+function ask(title, bodyHtml, yes, noCancel){
+  return new Promise(res=>{
+    $('dTitle').textContent=title; $('dBody').innerHTML=bodyHtml; $('dYes').textContent=yes||'확인'; $('dNo').classList.toggle('hidden',!!noCancel); $('dlg').classList.remove('hidden');
+    const done=v=>{ $('dlg').classList.add('hidden'); res(v); };
+    $('dYes').onclick=()=>done(true); $('dNo').onclick=()=>done(false);
+  });
+}
+
+/* ── 입력 폼 ── */
+let editId=null, photoData=null, photoChanged=false, busy=false;
+$('type').innerHTML = TYPES.map(t=>`<option>${esc(t[0])}</option>`).join('');
+$('proof').innerHTML = PROOFS.map(p=>`<option>${esc(p)}</option>`).join('');
+$('fAcct').innerHTML += ACCOUNTS.map(a=>`<option>${a}</option>`).join('');
+
+function readForm(){
+  return { date:$('date').value, type:$('type').value, rel:typeOf($('type').value)[1]==='경조' ? $('rel').value : '', name:$('name').value.trim(), desc:$('desc').value.trim(),
+    amt:Number($('amt').value.replace(/[^0-9]/g,''))||0, pay:$('pay').value, proof:$('proof').value, who:$('who').value.trim(), acct:$('acct').value, memo:$('memo').value.trim() };
+}
+function typeChanged(setAcct){
+  const t=typeOf($('type').value);
+  $('relWrap').classList.toggle('hidden', t[1]!=='경조');
+  $('nameWrap').classList.toggle('full', t[1]!=='경조');
+  $('nameLbl').textContent=t[3]; $('descLbl').textContent=t[4];
+  if(setAcct) $('acct').value=autoAcct($('type').value, $('rel').value);
+  liveHint();
+}
+function liveHint(){
+  const r=readForm(); $('hint').textContent = r.amt ? flags(r).join(' / ') : '';
+  $('acctView').innerHTML = `계정과목 : <b>${esc(r.acct)}</b> <span class="sub">${r.acct==='복리후생비' ? '임직원 경조사비는 복리후생비로 분류합니다' : '거래처 · 기타 경조사비는 기업업무추진비(옛 접대비)로 분류합니다'}</span>`;
+}
+function showThumb(){ $('thumbRow').classList.toggle('hidden', !photoData); if(photoData) $('thumb').src=photoData; }
+function resetForm(){
+  $('f').reset(); $('date').value=today(); $('who').value=settings.who||''; editId=null; photoData=null; photoChanged=false; showThumb();
+  $('ftitle').textContent='새로 기록하기'; $('save').textContent='저장'; $('cancel').classList.add('hidden'); typeChanged(true);
+}
+$('type').addEventListener('change',()=>typeChanged(true));
+$('rel').addEventListener('change',()=>typeChanged(true));
+['pay','proof'].forEach(id=>$(id).addEventListener('change',liveHint));
+$('amt').addEventListener('input',e=>{ const n=e.target.value.replace(/[^0-9]/g,''); e.target.value=n?Number(n).toLocaleString('ko-KR'):''; liveHint(); });
+$('cancel').onclick=resetForm;
+
+// 사진 : 긴 쪽 1400px 이하로 줄여 저장 (Firestore 문서 1MB 제한 안쪽으로)
+function shrink(file){
+  return new Promise((res,rej)=>{
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{
+      let max=1400, q=.72, out;
+      for(let i=0;i<5;i++){
+        const k=Math.min(1, max/Math.max(img.width,img.height)), c=document.createElement('canvas');
+        c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+        const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+        out=c.toDataURL('image/jpeg',q);
+        if(out.length<700000) break;
+        max=Math.round(max*.8); q-=.08;
+      }
+      URL.revokeObjectURL(url); res(out);
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('img')); };
+    img.src=url;
+  });
+}
+$('photo').addEventListener('change', async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  try{ photoData=await shrink(file); photoChanged=true; showThumb(); }catch(err){ toast('사진을 읽지 못했습니다. 다른 사진으로 해 주세요'); }
+  e.target.value='';
+});
+$('photoDel').onclick=()=>{ photoData=null; photoChanged=true; showThumb(); };
+$('thumb').onclick=()=>ask('증빙 사진', `<img src="${photoData}" alt="증빙 사진">`, '닫기', true);
+
+$('f').addEventListener('submit', async e=>{
+  e.preventDefault(); if(busy) return;
+  const r=readForm();
+  if(!r.date || !r.name || !r.amt){ toast('날짜, 이름(지급처), 금액을 넣어 주세요'); return; }
+  const isEdit=!!editId, id=editId||uid(), old=rows.find(x=>x.id===id);
+  const row={ id, ...r, hasPhoto: photoChanged ? !!photoData : !!(old&&old.hasPhoto) };
+  busy=true;
+  try{
+    if(photoChanged){ if(photoData) await store.putPhoto(id,photoData); else if(old&&old.hasPhoto) await store.delPhoto(id); }
+    await store.put(row);
+  }catch(err){ busy=false; console.error(err); toast('저장하지 못했습니다. 잠시 뒤 다시 해 주세요'); return; }
+  busy=false; toast(isEdit?'수정했습니다':'저장했습니다');
+  $('year').value=''; fillYears(r.date.slice(0,4)); resetForm(); render();
+});
+
+async function startEdit(id){
+  const r=rows.find(x=>x.id===id); if(!r) return;
+  editId=id; ['date','type','name','desc','pay','proof','who','memo'].forEach(k=>$(k).value=r[k]??'');
+  if(r.rel) $('rel').value=r.rel;
+  $('amt').value=won(r.amt); typeChanged(false); $('acct').value=r.acct; liveHint();
+  photoData=null; photoChanged=false; showThumb();
+  if(r.hasPhoto){ try{ const p=await store.getPhoto(id); if(editId===id && !photoChanged){ photoData=p; showThumb(); } }catch(e){} }
+  $('ftitle').textContent='기록 수정'; $('save').textContent='수정 저장'; $('cancel').classList.remove('hidden');
+  $('f').scrollIntoView({block:'start'});
+}
+async function del(id){
+  const r=rows.find(x=>x.id===id); if(!r) return;
+  if(!await ask('이 기록을 지울까요?', `<p>${esc(r.date)} · ${esc(r.name)} · ${won(r.amt)}원</p>`, '지우기')) return;
+  let photo=null;
+  try{ if(r.hasPhoto) photo=await store.getPhoto(id); await store.remove(id); if(r.hasPhoto) await store.delPhoto(id); }
+  catch(err){ console.error(err); toast('지우지 못했습니다. 잠시 뒤 다시 해 주세요'); render(); return; }
+  if(editId===id) resetForm();
+  lastDeleted={r,photo}; render(); toast('지웠습니다', true);
+}
+$('tUndo').onclick=async()=>{
+  if(!lastDeleted) return; const {r,photo}=lastDeleted; lastDeleted=null; $('toast').classList.add('hidden');
+  try{ if(photo) await store.putPhoto(r.id,photo); await store.put(r); render(); toast('되돌렸습니다'); }catch(e){ toast('되돌리지 못했습니다'); }
+};
+async function viewPhoto(id){
+  try{ const p=await store.getPhoto(id); if(!p){ toast('사진을 찾지 못했습니다'); return; } ask('증빙 사진', `<img src="${p}" alt="증빙 사진">`, '닫기', true); }
+  catch(e){ toast('사진을 불러오지 못했습니다'); }
+}
+$('tbl').addEventListener('click', e=>{
+  const b=e.target.closest('button[data-a]'); if(!b) return;
+  ({e:startEdit, d:del, p:viewPhoto})[b.dataset.a](b.dataset.id);
+});
+
+/* ── 목록 · 합계 ── */
+const inPeriod = (r,y,p) => r.date.startsWith(y) && (!p || (p[0]==='Q' ? Math.ceil(+r.date.slice(5,7)/3)===+p[1] : r.date.slice(5,7)===p.slice(1)));
+const years = () => { const s=new Set(rows.map(r=>r.date.slice(0,4))); s.add(String(new Date().getFullYear())); return [...s].sort().reverse(); };
+function fillYears(want){
+  ['year','exYear'].forEach(id=>{
+    const cur=(id==='year'&&want) || $(id).value || String(new Date().getFullYear());
+    $(id).innerHTML=years().map(y=>`<option value="${y}">${y}년</option>`).join('');
+    $(id).value=years().includes(cur)?cur:years()[0];
+  });
+}
+$('period').innerHTML = '<option value="">1년 전체</option>' + [1,2,3,4].map(q=>`<option value="Q${q}">${q}분기</option>`).join('') + Array.from({length:12},(_,i)=>`<option value="M${pad(i+1)}">${i+1}월</option>`).join('');
+
+function render(){
+  fillYears();
+  const y=$('year').value, p=$('period').value;
+  const pr=rows.filter(r=>inPeriod(r,y,p));
+  const sum=a=>a.reduce((s,r)=>s+r.amt,0);
+  const ent=pr.filter(r=>r.acct==='기업업무추진비'), wel=pr.filter(r=>r.acct==='복리후생비');
+  const warn=pr.filter(r=>flags(r,rows).length).length;
+  $('figs').innerHTML=[
+    ['합계', won(sum(pr))+'원', pr.length+'건'],
+    ['기업업무추진비', won(sum(ent))+'원', ent.length+'건'],
+    ['복리후생비', won(sum(wel))+'원', wel.length+'건'],
+    ['확인 필요', warn+'건', '증빙 기준 확인', warn>0]
+  ].map(([t,v,s,w])=>`<div class="fig${w?' warn':''}"><span>${t}</span><b>${v}</b><span>${s}</span></div>`).join('');
+
+  const q=$('q').value.trim().toLowerCase(), fa=$('fAcct').value, ff=$('fFlag').value;
+  const list=pr.filter(r=>(!fa||r.acct===fa) && (!ff||flags(r,rows).length) && (!q||[r.name,r.desc,r.memo,r.who,r.type].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  $('tbl').querySelector('tbody').innerHTML=list.map(r=>{
+    const fl=flags(r,rows);
+    return `<tr><td style="white-space:nowrap">${esc(r.date)}</td>
+      <td>${esc(r.name)}<span class="sub">${esc([r.rel,r.desc].filter(Boolean).join(' · '))}</span></td>
+      <td>${esc(r.type)}<span class="sub">${esc(r.pay)} · ${esc(r.proof)}</span></td>
+      <td><span class="tag">${esc(r.acct)}</span></td>
+      <td class="num">${won(r.amt)}원${fl.map(f=>`<span class="flag">${esc(f)}</span>`).join('')}</td>
+      <td><div class="act">${r.hasPhoto?`<button type="button" class="sm" data-a="p" data-id="${esc(r.id)}">사진</button>`:''}<button type="button" class="sm" data-a="e" data-id="${esc(r.id)}">수정</button><button type="button" class="sm" data-a="d" data-id="${esc(r.id)}">삭제</button></div></td></tr>`;
+  }).join('');
+  $('empty').classList.toggle('hidden', list.length>0);
+  renderExport();
+}
+['q','fAcct','fFlag','year','period'].forEach(id=>$(id).addEventListener('input',render));
+
+/* ── 분기 내보내기 ── */
+const exRows = () => rows.filter(r=>inPeriod(r,$('exYear').value,$('exQ').value)).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+const exLabel = () => $('exYear').value+'년 '+($('exQ').value ? $('exQ').value[1]+'분기' : '전체');
+function byAcct(list){ const m=new Map(); list.forEach(r=>{ const o=m.get(r.acct)||{n:0,s:0}; o.n++; o.s+=r.amt; m.set(r.acct,o); }); return ACCOUNTS.filter(a=>m.has(a)).map(a=>[a,m.get(a)]); }
+function acctTable(list){
+  const tot=list.reduce((s,r)=>s+r.amt,0);
+  return `<table><thead><tr><th>계정과목</th><th class="num">건수</th><th class="num">금액</th></tr></thead><tbody>`
+    + byAcct(list).map(([a,o])=>`<tr><td>${a}</td><td class="num">${o.n}건</td><td class="num">${won(o.s)}원</td></tr>`).join('')
+    + `<tr><td><b>합계</b></td><td class="num"><b>${list.length}건</b></td><td class="num"><b>${won(tot)}원</b></td></tr></tbody></table>`;
+}
+function renderExport(){
+  const list=exRows(), warn=list.filter(r=>flags(r,rows).length).length;
+  $('exSummary').innerHTML = list.length
+    ? `<p><b>${exLabel()}</b> 기록 ${list.length}건</p><div class="scroll">${acctTable(list)}</div>` + (warn?`<p class="hint" style="margin-top:10px">확인이 필요한 기록이 ${warn}건 있습니다. 보내기 전에 「장부 기록」에서 "확인 필요만"으로 살펴봐 주세요.</p>`:'')
+    : `<p class="empty">${exLabel()}에는 기록이 없습니다.</p>`;
+}
+['exYear','exQ'].forEach(id=>$(id).addEventListener('input',renderExport));
+
+const COLS=[['no','번호'],['date','날짜'],['acct','계정과목'],['type','지출 구분'],['name','지급처·대상자'],['rel','관계'],['desc','소속·내용'],['amt','금액'],['pay','지급방법'],['proof','증빙'],['photo','증빙 사진'],['who','지출한 사람'],['memo','메모'],['flag','확인 사항']];
+const cell = (r,k,i) => k==='no' ? i+1 : k==='photo' ? (r.hasPhoto?'있음':'') : k==='flag' ? flags(r,rows).join(' / ') : r[k]??'';
+function csv(){
+  const q=v=>{ v=String(v); if(/^[=+\-@]/.test(v)) v="'"+v; return /[",\r\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+  const list=exRows(), lines=[COLS.map(c=>c[1]).join(',')];
+  list.forEach((r,i)=>lines.push(COLS.map(([k])=>k==='amt'?r.amt:q(cell(r,k,i))).join(',')));
+  lines.push(''); lines.push('계정과목별 합계'); byAcct(list).forEach(([a,o])=>lines.push([a,o.n+'건',o.s].join(',')));
+  lines.push(['합계',list.length+'건',list.reduce((s,r)=>s+r.amt,0)].join(','));
+  return lines.join('\r\n');
+}
+function download(name, data, type){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+const fileTag = () => $('exYear').value+($('exQ').value ? '_'+$('exQ').value[1]+'분기' : '_전체');
+$('csvDown').onclick=()=>{ if(!exRows().length){ toast('내보낼 기록이 없습니다'); return; } download(`법인장부_${fileTag()}.csv`, '﻿'+csv(), 'text/csv;charset=utf-8'); toast('다운로드 폴더에 저장했습니다'); };
+$('tsvCopy').onclick=async()=>{
+  const list=exRows(); if(!list.length){ toast('내보낼 기록이 없습니다'); return; }
+  const text=[COLS.map(c=>c[1]).join('\t')].concat(list.map((r,i)=>COLS.map(([k])=>String(cell(r,k,i)).replace(/[\t\r\n]/g,' ')).join('\t'))).join('\n');
+  try{ await navigator.clipboard.writeText(text); toast('복사했습니다. 엑셀에 붙여 넣으세요'); }
+  catch(e){ ask('아래 내용을 복사해 주세요', `<textarea style="min-height:200px" readonly>${esc(text)}</textarea>`, '닫기', true); }
+};
+$('printBtn').onclick=async()=>{
+  const list=exRows(); if(!list.length){ toast('인쇄할 기록이 없습니다'); return; }
+  let photos='';
+  if($('printPhotos').checked){
+    for(let i=0;i<list.length;i++){ const r=list[i]; if(!r.hasPhoto) continue;
+      try{ const p=await store.getPhoto(r.id); if(p) photos+=`<div class="pp"><p><b>${i+1}번</b> · ${esc(r.date)} · ${esc(r.name)} · ${won(r.amt)}원 · ${esc(r.proof)}</p><img src="${p}"></div>`; }catch(e){}
+    }
+  }
+  $('printArea').innerHTML=`<h1>현금 지출 내역서</h1>
+    <div class="meta"><span>${esc(settings.company||'')}</span><span>기간 : ${exLabel()} · 작성일 : ${today()}</span></div>
+    <h2>계정과목별 합계</h2>${acctTable(list)}
+    <h2>지출 내역</h2><table><thead><tr><th>번호</th><th>날짜</th><th>계정과목</th><th>지출 구분</th><th>지급처·대상자</th><th>소속·내용</th><th>금액</th><th>지급방법</th><th>증빙</th><th>확인 사항</th></tr></thead><tbody>`
+    + list.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.date)}</td><td>${esc(r.acct)}</td><td>${esc(r.type)}</td><td>${esc(r.name)}</td><td>${esc([r.rel,r.desc].filter(Boolean).join(' · '))}</td><td class="num">${won(r.amt)}</td><td>${esc(r.pay)}</td><td>${esc(r.proof)}${r.hasPhoto?' (사진)':''}</td><td>${esc(flags(r,rows).join(' / '))}</td></tr>`).join('')
+    + `</tbody></table>` + (photos?`<h2 style="page-break-before:always">증빙 사진</h2>`+photos:'');
+  await Promise.all([...$('printArea').querySelectorAll('img')].map(im=>im.decode ? im.decode().catch(()=>{}) : 0));
+  window.print();
+};
+
+/* ── 설정 · 백업 ── */
+function applySettings(){ $('coName').textContent=settings.company||''; $('setCo').value=settings.company||''; $('setWho').value=settings.who||''; if(!editId && !$('who').value) $('who').value=settings.who||''; }
+$('setSave').onclick=async()=>{ settings={company:$('setCo').value.trim(), who:$('setWho').value.trim()}; try{ await store.saveSettings(); applySettings(); toast('설정을 저장했습니다'); }catch(e){ toast('설정을 저장하지 못했습니다'); } };
+$('bkDown').onclick=async()=>{
+  const photos={};
+  try{ for(const r of rows){ if(r.hasPhoto){ const p=await store.getPhoto(r.id); if(p) photos[r.id]=p; } } }
+  catch(e){ toast('사진을 불러오지 못해 백업을 멈췄습니다. 다시 해 주세요'); return; }
+  download(`법인장부_백업_${today()}.json`, JSON.stringify({app:'ledger', v:APP_VERSION, at:new Date().toISOString(), settings, entries:rows.map(r=>({id:r.id,...clean(r)})), photos}), 'application/json');
+  toast('백업 파일을 다운로드 폴더에 저장했습니다');
+};
+$('bkUp').onclick=()=>$('bkFile').click();
+$('bkFile').addEventListener('change', async e=>{
+  const file=e.target.files[0]; e.target.value=''; if(!file) return;
+  let d; try{ d=JSON.parse(await file.text()); if(d.app!=='ledger' || !Array.isArray(d.entries)) throw 0; }catch(err){ toast('법인장부 백업 파일이 아닙니다'); return; }
+  const list=d.entries.filter(r=>r && r.date && r.name && /^[A-Za-z0-9_-]{4,60}$/.test(String(r.id||'')));
+  if(!await ask('백업 파일로 복원', `<p>백업 파일의 기록 ${list.length}건을 장부에 더합니다. 같은 기록은 백업 내용으로 바뀌고, 지금 있는 다른 기록은 그대로 남습니다.</p>`, '복원')) return;
+  try{
+    for(const r of list){ const p=d.photos&&d.photos[r.id]; if(p && /^data:image\//.test(p)) await store.putPhoto(r.id,p); await store.put({id:r.id, ...clean(r), hasPhoto:!!p}); }
+    render(); toast(`${list.length}건을 복원했습니다`);
+  }catch(err){ console.error(err); toast('복원 중 오류가 났습니다. 다시 해 주세요'); render(); }
+});
+
+/* ── 탭 ── */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['ledger','export','info'].forEach(t=>$('tab-'+t).classList.toggle('hidden', t!==b.dataset.tab));
+});
+
+/* ── 시작 ── */
+function showApp(){
+  $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('modeTag').textContent = LIVE ? 'v'+APP_VERSION : '테스트 모드 · v'+APP_VERSION;
+  $('verInfo').textContent = `법인장부 v${APP_VERSION} · ${LIVE ? 'Firebase 연결 (여러 컴퓨터에서 같은 장부)' : '테스트 모드 (이 브라우저에만 저장)'}`;
+  $('changelog').innerHTML = CHANGELOG.map((c,i)=>`<details class="cl" ${i===0?'open':''}><summary>v${c.v} · ${c.d} ${c.v===APP_VERSION?'<span class="b ok">사용 중</span>':''}</summary><ul>${c.items.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></details>`).join('');
+  applySettings(); resetForm(); render();
+}
+if(!LIVE){
+  try{ const d=JSON.parse(localStorage.getItem(LS)||'[]'); rows=Array.isArray(d)?d:[]; }catch(e){ rows=[]; }
+  try{ settings=Object.assign(settings, JSON.parse(localStorage.getItem(LSS)||'{}')); }catch(e){}
+  showApp();
+} else {
+  firebase.initializeApp(CFG); fs=firebase.firestore();
+  let unsub=[];
+  firebase.auth().onAuthStateChanged(u=>{
+    unsub.forEach(f=>f()); unsub=[];
+    if(!u || (ADMIN && (u.email||'').toLowerCase()!==ADMIN)){
+      if(u){ firebase.auth().signOut(); $('lgMsg').textContent='이 장부를 볼 수 있는 계정이 아닙니다.'; }
+      $('app').classList.add('hidden'); $('login').classList.remove('hidden'); return;
+    }
+    $('logoutBtn').classList.remove('hidden'); showApp();
+    unsub.push(fs.collection('entries').onSnapshot(s=>{ rows=s.docs.map(x=>({id:x.id,...x.data()})); render(); }, err=>{ console.error(err); toast('장부를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요'); }));
+    unsub.push(fs.doc('settings/office').onSnapshot(s=>{ if(s.exists){ settings=Object.assign({company:'',who:''}, s.data()); applySettings(); } }, ()=>{}));
+    unsub.push(fs.doc('settings/app').onSnapshot(s=>{
+      const v=s.exists && s.data().version;
+      if(v && cmpVer(v,APP_VERSION)>0) $('updateBar').classList.remove('hidden');
+      else if(!v || cmpVer(v,APP_VERSION)<0) fs.doc('settings/app').set({version:APP_VERSION, at:new Date().toISOString()},{merge:true}).catch(()=>{});
+    }, ()=>{}));
+  });
+  $('lgBtn').onclick=async()=>{
+    $('lgMsg').textContent='';
+    try{ await firebase.auth().signInWithEmailAndPassword($('lgEmail').value.trim(), $('lgPw').value); }
+    catch(e){ $('lgMsg').textContent='로그인하지 못했습니다. 이메일과 비밀번호를 확인해 주세요.'; }
+  };
+  $('lgPw').addEventListener('keydown',e=>{ if(e.key==='Enter') $('lgBtn').click(); });
+  $('logoutBtn').onclick=()=>firebase.auth().signOut();
+}
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
