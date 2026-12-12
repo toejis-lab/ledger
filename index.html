@@ -242,8 +242,11 @@ details.cl summary{cursor:pointer;font-weight:500}
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <script>
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.0.2';
 const CHANGELOG = [
+  { v:'1.0.2', d:'2026-12-12', items:[
+    '앱 창을 닫으면 로그인이 풀려, 다시 열 때 비밀번호를 넣도록 바꿈 (로그아웃을 누르지 않아도)'
+  ]},
   { v:'1.0.1', d:'2026-12-12', items:[
     '지출 구분을 축의금 · 부의금 · 화환으로 줄임 (카드로 결제하는 다른 지출은 나중에 추가)',
     '계정과목은 관계에 따라 자동으로 정해 보여 주기만 함',
@@ -580,6 +583,9 @@ if(!LIVE){
   showApp();
 } else {
   firebase.initializeApp(CFG); fs=firebase.firestore();
+  // 창을 닫으면 로그인이 풀리게 (다시 열 때 비밀번호 입력)
+  const sessionOnly = () => firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION);
+  sessionOnly().catch(()=>{});
   let unsub=[];
   firebase.auth().onAuthStateChanged(u=>{
     unsub.forEach(f=>f()); unsub=[];
@@ -598,7 +604,7 @@ if(!LIVE){
   });
   $('lgBtn').onclick=async()=>{
     $('lgMsg').textContent='';
-    try{ await firebase.auth().signInWithEmailAndPassword($('lgEmail').value.trim(), $('lgPw').value); }
+    try{ await sessionOnly(); await firebase.auth().signInWithEmailAndPassword($('lgEmail').value.trim(), $('lgPw').value); }
     catch(e){ $('lgMsg').textContent='로그인하지 못했습니다. 이메일과 비밀번호를 확인해 주세요.'; }
   };
   $('lgPw').addEventListener('keydown',e=>{ if(e.key==='Enter') $('lgBtn').click(); });
